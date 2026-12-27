@@ -2,12 +2,27 @@ const express = require('express');
 const { connectToMongoDB } = require('./connection');
 const myrouter = require('./routes/urlrouter');
 
+require('dotenv').config();
 const app = express();
-const port = 8000;
-
-connectToMongoDB('mongodb+srv://adityasingh606104_db_user:oNI75emj7x4D3kPq@learning.wrwdavg.mongodb.net/url_shorthand')
-.then(() => console.log('mongodb connected👍'));
-
 app.use(express.json());
 app.use('/url', myrouter);
-app.listen(8000, ()=>console.log(`server started 🚀, ${port}`));
+// const port = 8000;
+// connectToMongoDB(process.env.)
+const PORT = process.env.PORT || 8000;
+const MONGODB_URI = process.env.MONGODB_URI;
+
+if (!MONGODB_URI) {
+    throw new Error('MONGODB_URI is missing from .env file');
+}
+connectToMongoDB(MONGODB_URI)
+    .then(() => {
+        console.log('MongoDB connected successfully');
+
+        app.listen(PORT, () => {
+            console.log(`Server started on port ${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.error('MongoDB connection failed:', error);
+        process.exit(1);
+    });
